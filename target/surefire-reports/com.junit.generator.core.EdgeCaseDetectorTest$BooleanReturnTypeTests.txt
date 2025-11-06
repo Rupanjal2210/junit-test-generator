@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.junit.generator.core.EdgeCaseDetectorTest$BooleanReturnTypeTests
+-------------------------------------------------------------------------------
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in com.junit.generator.core.EdgeCaseDetectorTest$BooleanReturnTypeTests

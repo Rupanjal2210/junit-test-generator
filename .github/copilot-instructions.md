@@ -1,129 +1,56 @@
-e# JUnit Generator Maven Plugin - AI Coding Instructions
+## JUnit Generator — quick AI instructions
 
-## Project Architecture
+This repo is a Maven plugin (packaging: `maven-plugin`) that generates JUnit 5 tests for Java classes. Keep guidance short and actionable: read these files first and follow the patterns below.
 
-This is a **Maven plugin** (`packaging: maven-plugin`) that generates JUnit 5 tests for Java classes. The architecture follows a layered pattern:
+Key files to inspect (entry points):
+- `src/main/java/com/junit/generator/core/ClassAnalyzer.java` — reflection + JavaParser AST-based class/method extraction and control flow analysis.
+- `src/main/java/com/junit/generator/core/TestGenerator.java` — main orchestration for test content, includes enhanced test generation with edge cases.
+- `src/main/java/com/junit/generator/core/EdgeCaseDetector.java` — pattern-based heuristics for detecting common edge cases (null, empty, boundaries).
+- `src/main/java/com/junit/generator/core/MethodAnalysisResult.java` — data model holding edge cases, business rules, and control flow info.
+- `src/main/java/com/junit/generator/core/CodeTemplate.java` — template variables and helper utilities.
+- `src/main/java/com/junit/generator/plugin/MavenPlugin.java` — plugin Mojo (`@Mojo(name = "generate-tests")`) and lifecycle wiring.
+- `src/main/resources/templates/junit-template.ftl` — FreeMarker template used to render generated tests with @Nested and edge cases.
 
-- **Core Layer** (`com.junit.generator.core`): Business logic for test generation
-- **Plugin Layer** (`com.junit.generator.plugin`): Maven integration
-- **Utility Layer** (`com.junit.generator.util`): File watching and reflection utilities
+Big picture dataflow (enhanced):
+Source file → ClassAnalyzer (reflect/parse AST) → EdgeCaseDetector (pattern heuristics) → TestGenerator (merge analysis) → FreeMarker template → generated test with @Nested edge cases
 
-## Key Components & Data Flow
+Project-specific conventions and examples
+- Tests are structured with descriptive `@DisplayName` and `@Nested` classes (see tests under `test/java/...`). Mirror this in generated output.
+- Template variables used in `junit-template.ftl`: `${packageName}`, `${className}`, `${methods}`, `${method.edgeCases}` — edge cases are now part of the model.
+- Edge case detection patterns: `EdgeCaseDetector` checks for String (null/empty/whitespace), Collection (empty/single/multiple), numeric (zero/negative/max), Optional (empty/present), boolean (true/false), arrays, and exceptions.
+- AST analysis: `ClassAnalyzer.analyzeMethodLogic()` parses source with JavaParser to extract if/else branches, null checks, loops, and Javadoc `@implNote`/`@apiNote` tags.
+- File-watching uses Java NIO `WatchService` and an `AtomicBoolean isWatching` flag — always check `isWatching.get()` before performing stateful operations.
+- Reflection helpers throw a custom `ReflectionException`; wrap reflective calls accordingly (see `ReflectionUtils`).
 
-### 1. Test Generation Pipeline
-```
-Source Java Class → ClassAnalyzer → TestGenerator → FreeMarker Template → Generated JUnit Test
-```
+Build, test and debug workflows (concrete)
+- Full build + tests (requires Java 21 as used in CI):
+    mvn clean compile test
+- Install plugin locally to test integration in other projects:
+    mvn clean install
+- Run a single test class (fast debug):
+    mvn -Dtest=ClassAnalyzerTest test
 
-- `ClassAnalyzer`: Reflects on classes to extract methods/constructors
-- `TestGenerator`: Orchestrates test content generation with multiple entry points:
-  - `generateJUnitTest(String className)` - by class name
-  - `generateJUnitTest(Class<?> clazz)` - by Class object
-  - `generateTestContent(String sourcePath, String testPath)` - file-to-file
+Plugin-specific notes
+- Mojo name: `generate-tests` and it binds to `GENERATE_SOURCES` phase — changing the phase requires updating `MavenPlugin.java`.
+- Plugin configuration uses `@Parameter`; default source dir is `src/main/java` (see field `sourceDirectory`).
 
-### 2. File Monitoring System
-`FileWatcher` uses Java NIO `WatchService` with thread-safe `AtomicBoolean` flags. Critical pattern:
-```java
-// Always check isWatching() before operations
-if (isWatching.get()) { /* safe to proceed */ }
-```
+Templates & generation
+- FreeMarker templates live in `src/main/resources/templates/`. When changing templates, run `mvn process-resources` or a full build to see compiled templates under `target/templates/`.
+- Keep templates idempotent: generated classes follow `[ClassName]Test` naming.
 
-### 3. Maven Plugin Integration
-Entry point: `MavenPlugin.java` with `@Mojo(name = "generate-tests")`. The plugin lifecycle hooks into `GENERATE_SOURCES` phase.
+Testing conventions
+- Unit tests under `test/java/com/junit/generator/...` use JUnit 5 (Jupiter 5.10.x). Generated tests should follow the same imports and structure.
 
-## Development Patterns
+Integration & dependencies
+- Notable libs: JavaParser (3.25.7) for optional AST work, FreeMarker (2.3.32), JUnit 5 (5.10.x).
+- Cross-component calls: `JUnitGeneratorPlugin` orchestrates `ClassAnalyzer → TestGenerator → FileWatcher` and uses callbacks like `onFileChange(String)`.
 
-### Test Structure Convention
-All tests follow this pattern:
-```java
-@DisplayName("Component Tests")  // Always include descriptive display names
-class ComponentTest {
-    @Nested
-    @DisplayName("Specific Feature Tests")  // Group related tests
-    class FeatureTests {
-        // Individual test methods
-    }
-}
-```
+When editing code
+- Preserve thread-safety in `FileWatcher` and maintain public API compatibility of `TestGenerator` (it’s used by the plugin and possibly external callers).
+- Prefer try-with-resources for file IO and rethrow/wrap reflection errors in `ReflectionException`.
 
-### Error Handling Strategy
-- **Graceful degradation**: `TestGenerator.generateJUnitTest()` returns basic template when `ClassNotFoundException` occurs
-- **Thread safety**: File operations use `AtomicBoolean` for state management
-- **Resource management**: Always use try-with-resources for file operations
+If anything is unclear or you need more details (example inputs/outputs, expected template variables, or a failing test to reproduce locally), ask and I will expand this file with small code examples or run the build/tests locally.
 
-### Reflection Utilities Pattern
-`ReflectionUtils` wraps all reflection operations in custom `ReflectionException`:
-```java
-// Always wrap reflection operations
-try {
-    return method.invoke(object, args);
-} catch (IllegalAccessException | InvocationTargetException e) {
-    throw new ReflectionException("Failed to invoke method: " + method.getName(), e);
-}
-```
+Files that exemplify important patterns: `ClassAnalyzer.java` (AST + reflection), `EdgeCaseDetector.java` (pattern matching), `TestGenerator.java` (orchestration), `MethodAnalysisResult.java` (data model), `TestCase.java` (edge case representation), `CodeTemplate.java`, `MavenPlugin.java`, `ReflectionUtils` and `src/main/resources/templates/junit-template.ftl` (enhanced with @Nested edge cases).
 
-## Critical Developer Workflows
-
-### Building & Testing
-```bash
-# Full clean build with Java 21
-mvn clean compile test
-
-# Install plugin locally for testing in other projects
-mvn clean install
-
-# Run specific test class (common for debugging)
-mvn test -Dtest=ReflectionUtilsTest
-```
-
-### Plugin Development Specifics
-- Maven plugins require `maven-plugin-plugin` for descriptor generation
-- Use `@Parameter` annotations for configuration injection
-- Test plugins by installing locally first (`mvn install`)
-
-### Template Development
-FreeMarker templates in `src/main/resources/templates/`:
-- Use `${packageName}`, `${className}`, `${methodName}` variables
-- Template filtering enabled in pom.xml resources section
-
-## Integration Points
-
-### External Dependencies
-- **JavaParser** (3.25.7): For advanced source code analysis (though not heavily used in current implementation)
-- **FreeMarker** (2.3.32): Template engine for test generation
-- **JUnit 5** (5.10.1): Testing framework - all generated tests use Jupiter API
-
-### Cross-Component Communication
-- `JUnitGeneratorPlugin` serves as facade, orchestrating `ClassAnalyzer` → `TestGenerator` → `FileWatcher`
-- File changes trigger through callback pattern: `onFileChange(String filePath)`
-
-## Project-Specific Conventions
-
-### Class Naming
-- Test classes: `[ClassName]Test` (e.g., `ReflectionUtilsTest`)
-- Plugin classes: `[Framework]Plugin` (e.g., `MavenPlugin`)
-- Utility classes: Descriptive names (`FileWatcher`, `ReflectionUtils`)
-
-### Package Structure
-```
-com.junit.generator/
-├── core/           # Business logic (ClassAnalyzer, TestGenerator, CodeTemplate)
-├── plugin/         # Framework integrations (MavenPlugin)
-├── util/           # Utilities (FileWatcher, ReflectionUtils)
-└── JUnitGeneratorPlugin.java  # Main facade
-```
-
-### Configuration Pattern
-Maven plugin uses standard `@Parameter` injection with defaults:
-```java
-@Parameter(defaultValue = "src/main/java", property = "sourceDirectory")
-private String sourceDirectory;
-```
-
-## Performance Considerations
-
-- **File watching**: Runs in daemon thread to avoid blocking main execution
-- **Template caching**: FreeMarker templates are reused across generations
-- **Reflection caching**: Consider caching `Class.forName()` results for repeated operations
-
-When modifying this codebase, always ensure thread safety in `FileWatcher`, maintain backward compatibility in `TestGenerator` public APIs, and follow the established error handling patterns with custom exceptions.
+— end

@@ -1,5 +1,7 @@
-D:\ParkXPro\Workspace_py\autoJunit\junit-generator\src\test\java\com\junit\generator\core\ClassAnalyzerTest.java
-D:\ParkXPro\Workspace_py\autoJunit\junit-generator\src\test\java\com\junit\generator\core\CodeTemplateTest.java
-D:\ParkXPro\Workspace_py\autoJunit\junit-generator\src\test\java\com\junit\generator\core\TestGeneratorTest.java
-D:\ParkXPro\Workspace_py\autoJunit\junit-generator\src\test\java\com\junit\generator\util\FileWatcherTest.java
-D:\ParkXPro\Workspace_py\autoJunit\junit-generator\src\test\java\com\junit\generator\util\ReflectionUtilsTest.java
+D:\ParkXPro\Workspace_py\autoJunit\junit-test-generator\src\test\java\com\junit\generator\core\ClassAnalyzerTest.java
+D:\ParkXPro\Workspace_py\autoJunit\junit-test-generator\src\test\java\com\junit\generator\core\CodeTemplateTest.java
+D:\ParkXPro\Workspace_py\autoJunit\junit-test-generator\src\test\java\com\junit\generator\core\EdgeCaseDetectorTest.java
+D:\ParkXPro\Workspace_py\autoJunit\junit-test-generator\src\test\java\com\junit\generator\core\MethodAnalysisResultTest.java
+D:\ParkXPro\Workspace_py\autoJunit\junit-test-generator\src\test\java\com\junit\generator\core\TestGeneratorTest.java
+D:\ParkXPro\Workspace_py\autoJunit\junit-test-generator\src\test\java\com\junit\generator\util\FileWatcherTest.java
+D:\ParkXPro\Workspace_py\autoJunit\junit-test-generator\src\test\java\com\junit\generator\util\ReflectionUtilsTest.java

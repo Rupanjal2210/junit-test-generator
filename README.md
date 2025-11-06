@@ -5,10 +5,23 @@ JUnit Generator is a powerful Java plugin that automatically generates comprehen
 ## Features
 
 - **Automatic Test Generation**: Automatically generates JUnit 5 test classes based on the structure and methods of your Java classes
+- **Intelligent Edge Case Detection**: NEW! Automatically detects and generates test cases for:
+  - Null, empty, and whitespace handling for String parameters
+  - Empty, single-element, and multi-element collections
+  - Zero, negative, and boundary values for numeric types
+  - Optional return types (empty and present cases)
+  - Exception throwing scenarios
+  - Boolean true/false paths
+  - Array null and empty conditions
+- **AST-Based Code Analysis**: NEW! Uses JavaParser to analyze source code and extract:
+  - Control flow branches (if/else conditions)
+  - Null checks and validation logic
+  - Loop patterns for iteration testing
+  - Javadoc business rules and constraints
 - **Maven Plugin Integration**: Seamless integration with Maven build lifecycle
 - **File Monitoring**: Real-time monitoring of your project directory for new class files with automatic test generation
 - **Customizable Templates**: FreeMarker-based templates for generating JUnit test code, fully customizable to fit your coding standards
-- **Comprehensive Test Coverage**: Generates tests for public methods, constructors, getters/setters, and edge cases
+- **Comprehensive Test Coverage**: Generates tests for public methods, constructors, getters/setters, and edge cases with @DisplayName and @Nested structure
 - **Thread-Safe File Watching**: Efficient file system monitoring with proper resource management
 - **Java 21 Compatible**: Built and optimized for Java 21 LTS with modern language features
 
@@ -64,7 +77,175 @@ Add the JUnit Generator plugin to your project's `pom.xml`:
 </build>
 ```
 
-### 2. Basic Usage - Manual Test Generation
+### 2. Intelligent Edge Case Detection (NEW!)
+
+The plugin now automatically detects edge cases based on method signatures and generates comprehensive test scenarios:
+
+```java
+// Example source class with various parameter types
+package com.example;
+
+import java.util.List;
+import java.util.Optional;
+
+public class UserService {
+    public void processName(String name) {
+        if (name == null || name.isEmpty()) {
+            throw new IllegalArgumentException("Name cannot be null or empty");
+        }
+        // Process name
+    }
+    
+    public int calculateTotal(List<Integer> values) {
+        if (values == null || values.isEmpty()) {
+            return 0;
+        }
+        return values.stream().mapToInt(Integer::intValue).sum();
+    }
+    
+    public Optional<String> findById(String id) {
+        // Search logic
+        return Optional.empty();
+    }
+}
+```
+
+**Using Enhanced Test Generation:**
+
+```java
+import com.junit.generator.core.TestGenerator;
+import java.nio.file.Paths;
+
+public class Example {
+    public static void main(String[] args) {
+        TestGenerator generator = new TestGenerator();
+        
+        // Generate tests with edge case detection
+        String testCode = generator.generateEnhancedTestContent(
+            UserService.class, 
+            Paths.get("src/main/java/com/example/UserService.java")
+        );
+        
+        System.out.println(testCode);
+    }
+}
+```
+
+**Generated test class with edge cases:**
+
+```java
+package com.example;
+
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+@DisplayName("UserService Tests")
+class UserServiceTest {
+
+    @Nested
+    @DisplayName("processName tests")
+    class ProcessNameTests {
+        
+        @Test
+        @DisplayName("Happy path - should work correctly with valid input")
+        void testProcessNameHappyPath() {
+            // TODO: Implement happy path test
+            fail("Not yet implemented");
+        }
+        
+        @Test
+        @DisplayName("Should handle null name")
+        void testWithNullName() {
+            // Verify null handling for name
+            assertThrows(NullPointerException.class, () -> {
+                // TODO: Call method that should throw exception
+            });
+        }
+        
+        @Test
+        @DisplayName("Should handle empty name")
+        void testWithEmptyName() {
+            // Verify empty string handling
+            // TODO: Implement test
+            fail("Not yet implemented");
+        }
+        
+        @Test
+        @DisplayName("Should handle whitespace-only name")
+        void testWithWhitespaceName() {
+            // Verify whitespace handling
+            // TODO: Implement test
+            fail("Not yet implemented");
+        }
+    }
+    
+    @Nested
+    @DisplayName("calculateTotal tests")
+    class CalculateTotalTests {
+        
+        @Test
+        @DisplayName("Happy path - should work correctly with valid input")
+        void testCalculateTotalHappyPath() {
+            // TODO: Implement happy path test
+            fail("Not yet implemented");
+        }
+        
+        @Test
+        @DisplayName("Should handle empty collection")
+        void testWithEmptyCollection() {
+            // Verify behavior with empty list/set/map
+            // TODO: Implement test
+            fail("Not yet implemented");
+        }
+        
+        @Test
+        @DisplayName("Should handle single element in collection")
+        void testWithSingleElement() {
+            // Verify behavior with one item
+            // TODO: Implement test
+            fail("Not yet implemented");
+        }
+        
+        @Test
+        @DisplayName("Should handle multiple elements")
+        void testWithMultipleElements() {
+            // Verify behavior with multiple items
+            // TODO: Implement test
+            fail("Not yet implemented");
+        }
+    }
+    
+    @Nested
+    @DisplayName("findById tests")
+    class FindByIdTests {
+        
+        @Test
+        @DisplayName("Happy path - should work correctly with valid input")
+        void testFindByIdHappyPath() {
+            // TODO: Implement happy path test
+            fail("Not yet implemented");
+        }
+        
+        @Test
+        @DisplayName("Should return empty Optional when appropriate")
+        void testReturnsEmpty() {
+            // Verify Optional.empty() case
+            // TODO: Implement test
+            fail("Not yet implemented");
+        }
+        
+        @Test
+        @DisplayName("Should return present Optional with value")
+        void testReturnsPresent() {
+            // Verify Optional.of() case
+            // TODO: Implement test
+            fail("Not yet implemented");
+        }
+    }
+}
+```
+
+### 3. Basic Usage - Manual Test Generation
 
 Generate tests for a specific class:
 
