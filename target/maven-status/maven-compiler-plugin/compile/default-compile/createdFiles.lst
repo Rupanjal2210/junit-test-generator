@@ -1,0 +1,13 @@
+com\junit\generator\util\TemplateDemo.class
+com\junit\generator\util\FileWatcherDemo.class
+com\junit\generator\util\FileWatcher.class
+com\junit\generator\core\CodeTemplate.class
+com\junit\generator\core\TestGenerator.class
+com\junit\generator\util\ReflectionUtils.class
+com\junit\generator\JUnitGeneratorPlugin.class
+com\junit\generator\util\TestGeneratorDemo.class
+com\junit\generator\util\ReflectionUtils$ReflectionException.class
+com\junit\generator\core\ClassAnalyzer.class
+com\junit\generator\plugin\MavenPlugin.class
+com\junit\generator\util\JavaVersionChecker.class
+com\junit\generator\util\JavaVersionChecker$1Person.class

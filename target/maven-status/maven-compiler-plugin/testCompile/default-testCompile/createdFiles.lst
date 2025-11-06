@@ -1,0 +1,9 @@
+com\junit\generator\util\ReflectionUtilsTest$MethodReflectionTests.class
+com\junit\generator\util\ReflectionUtilsTest$TestClass.class
+com\junit\generator\core\TestGeneratorTest.class
+com\junit\generator\util\FileWatcherTest.class
+com\junit\generator\util\ReflectionUtilsTest$FieldReflectionTests.class
+com\junit\generator\util\ReflectionUtilsTest$ExceptionTests.class
+com\junit\generator\core\CodeTemplateTest.class
+com\junit\generator\util\ReflectionUtilsTest.class
+com\junit\generator\core\ClassAnalyzerTest.class
